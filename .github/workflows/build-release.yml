@@ -30,7 +30,7 @@ jobs:
             output: dist/PipeGame
             artifact: PipeGame-linux-x64
           - platform: macos-arm64
-            runner: macos-14
+            runner: macos-15
             output: dist/PipeGame.app
             artifact: PipeGame-macos-arm64
 
@@ -47,13 +47,13 @@ jobs:
       - name: Build Windows executable
         if: runner.os == 'Windows'
         run: >-
-          python -m PyInstaller --noconfirm --clean --windowed --name PipeGame
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name PipeGame
           --add-data "card.png;." --add-data "pipe.png;." butelka.py
 
       - name: Build Linux executable
         if: runner.os == 'Linux'
         run: >-
-          python -m PyInstaller --noconfirm --clean --windowed --name PipeGame
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name PipeGame
           --add-data "card.png:." --add-data "pipe.png:." butelka.py
 
       - name: Build macOS application
