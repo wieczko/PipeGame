@@ -1,6 +1,21 @@
-# 🎲 Bottle Game - macOS Edition
+# 🎲 PipeGame
 
 A modern party game app with beautiful macOS design. Spin the bottle to select a random player and get them challenging tasks!
+
+## Main application
+
+`butelka.py` is the main application and entry point. Run it from the project folder:
+
+```bash
+source venv/bin/activate
+python3 butelka.py
+```
+
+Or use the launcher, which creates the virtual environment and installs dependencies:
+
+```bash
+./run.sh
+```
 
 ## 🎨 Design Features
 
@@ -76,4 +91,3 @@ python3 butelka.py
 - Categories can be created on the fly during gameplay
 
 Enjoy the game! 🎉
-

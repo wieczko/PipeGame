@@ -12,7 +12,8 @@ COLORS = {
     'accent': '#30D158',
     'secondary': '#1C1C1E',
     'text_main': '#FFFFFF',
-    'border': '#2C2C2E'
+    'border': '#66666A',
+    'strong_border': '#A7A7AA'
 }
 
 class LosowanieApp:
@@ -31,40 +32,47 @@ class LosowanieApp:
         self.show_result = False
 
         self.root.geometry("1150x800")
+        self.root.minsize(900, 650)
         self.root.configure(bg=COLORS['bg'])
         
         # 1. Header (USUNIĘTO NAPIS PIPE GAME PRO)
 
         # 2. Input Section
-        self.input_card = tk.Frame(root, bg='#121212', padx=30, pady=15, 
-                                  highlightbackground=COLORS['border'], highlightthickness=1)
+        self.input_card = tk.Frame(root, bg='#121212', padx=30, pady=15,
+                                  highlightbackground=COLORS['strong_border'], highlightthickness=2)
         self.input_card.pack(padx=50, pady=(40, 10), fill='x')
 
         tk.Label(self.input_card, text="LISTA GRACZY (ODDZIEL PRZECINKIEM):", 
-                 font=("Impact", 11), bg='#121212', fg=COLORS['accent']).pack(anchor='w')
+                 font=("Arial", 12, "bold"), bg='#121212', fg=COLORS['accent']).pack(anchor='w')
 
-        self.entry = tk.Entry(self.input_card, bg=COLORS['secondary'], fg='white', 
-                              insertbackground=COLORS['accent'], relief='flat', 
-                              font=("Verdana", 14), bd=10)
+        self.entry = tk.Entry(self.input_card, bg='#FFFFFF', fg='#777777',
+                              insertbackground='#111111', selectbackground=COLORS['accent'],
+                              relief='flat', highlightbackground=COLORS['strong_border'],
+                              highlightcolor=COLORS['accent'], highlightthickness=2,
+                              font=("Arial", 16), bd=8, width=50, takefocus=True)
         self.entry.pack(fill='x', pady=5)
         self.entry.insert(0, "Wpisz graczy...")
-        self.entry.bind("<FocusIn>", lambda e: self.entry.delete(0, 'end') if self.entry.get() == "Wpisz graczy..." else None)
+        self.entry.bind("<FocusIn>", self._on_player_entry_focus)
+        self.entry.bind("<FocusOut>", self._on_player_entry_blur)
 
         # Sekcja kategorii i pytan
         cat_frame = tk.Frame(self.input_card, bg='#121212')
         cat_frame.pack(fill='x', pady=5)
         
-        tk.Label(cat_frame, text="KATEGORIA:", font=("Impact", 11), bg='#121212', fg=COLORS['accent']).pack(side='left')
+        tk.Label(cat_frame, text="KATEGORIA:", font=("Arial", 12, "bold"), bg='#121212', fg=COLORS['accent']).pack(side='left')
 
         self.cat_var = tk.StringVar(value="Domyślne")
         self.cat_menu = tk.OptionMenu(cat_frame, self.cat_var, *self.db.get_categories())
-        self.cat_menu.config(bg=COLORS['accent'], fg='black', font=("Impact", 11), relief='flat', width=15)
+        self.cat_menu.config(bg=COLORS['accent'], fg='black', font=("Arial", 12, "bold"),
+                             relief='raised', bd=2, width=15,
+                             highlightbackground=COLORS['strong_border'], highlightthickness=2)
         self.cat_menu.pack(side='left', padx=10)
 
         # Przycisk ladowania pytan z pliku
         self.btn_load_questions = tk.Button(cat_frame, text="📂 WCZYTAJ PYTANIA (.TXT)", command=self.load_questions_from_file,
-                                           bg=COLORS['secondary'], fg=COLORS['accent'], font=("Impact", 11),
-                                           relief='flat', padx=15, cursor="hand2")
+                                           bg=COLORS['secondary'], fg=COLORS['text_main'], font=("Arial", 12, "bold"),
+                                           relief='raised', bd=2, padx=15, cursor="hand2",
+                                           highlightbackground=COLORS['strong_border'], highlightthickness=1)
         self.btn_load_questions.pack(side='right')
 
         # 3. Game Area
@@ -76,7 +84,8 @@ class LosowanieApp:
         self.anim_side.pack(side='left', fill='both', expand=True)
 
         # Prawo: Responsywny Canvas dla Wyników
-        self.result_canvas = tk.Canvas(self.game_frame, bg=COLORS['bg'], highlightthickness=0)
+        self.result_canvas = tk.Canvas(self.game_frame, bg=COLORS['bg'],
+                                       highlightbackground=COLORS['strong_border'], highlightthickness=2)
         self.result_canvas.pack(side='right', fill='both', expand=True, padx=20)
         self.result_canvas.bind("<Configure>", self._on_canvas_resize)
         
@@ -90,33 +99,51 @@ class LosowanieApp:
         self.bottom_frame = tk.Frame(root, bg=COLORS['bg'], pady=25)
         self.bottom_frame.pack(fill='x', side='bottom')
 
-        tk.Button(self.bottom_frame, text="📝 WCZYTAJ GRACZY", command=self.load, 
-                  bg='#FFFFFF', fg='#000000', font=("Impact", 16), padx=35).pack(side='left', expand=True)
+        tk.Button(self.bottom_frame, text="📝 WCZYTAJ GRACZY", command=self.load,
+                  bg='#FFFFFF', fg='#000000', font=("Arial", 16, "bold"), padx=35,
+                  relief='raised', bd=3, activebackground='#E5E5EA').pack(side='left', expand=True)
 
         self.btn_spin = tk.Button(self.bottom_frame, text="🔥 ZAKRĘĆ LUFKĄ!", command=self.spin, 
-                                 bg=COLORS['accent'], fg='#000000', font=("Impact", 20), 
-                                 state='disabled', padx=50)
+                                 bg=COLORS['accent'], fg='#000000', font=("Arial", 20, "bold"),
+                                 state='disabled', padx=50, relief='raised', bd=3,
+                                 activebackground='#64E085', highlightthickness=2)
         self.btn_spin.pack(side='left', expand=True)
 
     def _on_canvas_resize(self, event=None):
         self._draw_result()
+
+    def _on_player_entry_focus(self, event=None):
+        if self.entry.get() == "Wpisz graczy...":
+            self.entry.delete(0, 'end')
+            self.entry.config(fg='#111111')
+
+    def _on_player_entry_blur(self, event=None):
+        if not self.entry.get().strip():
+            self.entry.insert(0, "Wpisz graczy...")
+            self.entry.config(fg='#777777')
 
     def _draw_result(self):
         self.result_canvas.delete("all")
         width = self.result_canvas.winfo_width()
         height = self.result_canvas.winfo_height()
         cx, cy = width // 2, height // 2
+        if width > 2 and height > 2:
+            self.result_canvas.create_rectangle(2, 2, width - 3, height - 3,
+                                                outline=COLORS['strong_border'], width=2)
 
         if not self.show_result and not self.current_selected_player:
-            self.result_canvas.create_text(cx, cy, text="CZEKAMY...", font=("Impact", 32), fill=COLORS['border'])
+            self.result_canvas.create_text(cx, cy, text="CZEKAMY...",
+                                           font=("Arial", 32, "bold"), fill=COLORS['text_main'],
+                                           activefill=COLORS['accent'])
             return
 
         if self.show_result == "spinning":
-            self.result_canvas.create_text(cx, cy, text="LOSOWANIE...", font=("Impact", 32), fill=COLORS['accent'])
+            self.result_canvas.create_text(cx, cy, text="LOSOWANIE...",
+                                           font=("Arial", 32, "bold"), fill=COLORS['accent'])
             return
 
         self.result_canvas.create_text(cx, 60, text=self.current_selected_player.upper(), 
-                                      font=("Impact", 36), fill=COLORS['accent'])
+                                      font=("Arial", 36, "bold"), fill=COLORS['accent'])
 
         if self.show_result is True and self.card_raw_image:
             target_h = int(height * 0.7)
@@ -202,6 +229,5 @@ class LosowanieApp:
 
 if __name__ == "__main__":
     root = tk.Tk()
-    root.tk.call('tk', 'scaling', 2.0)
     app = LosowanieApp(root)
     root.mainloop()

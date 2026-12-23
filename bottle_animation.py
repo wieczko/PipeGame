@@ -99,8 +99,11 @@ class PipeSpinner(tk.Canvas):
                 px = cx + radius * math.cos(angle_rad)
                 py = cy + radius * math.sin(angle_rad)
                 
-                self.create_oval(px-30, py-30, px+30, py+30, fill="#111", outline="#30D158", width=2)
-                self.create_text(px, py, text=name.upper(), fill="white", font=("Impact", 10))
+                self.create_oval(px-32, py-32, px+32, py+32,
+                                 fill="#111111", outline="#C7FCE1", width=3)
+                self.create_text(px, py, text=name.upper(), fill="#FFFFFF",
+                                 font=("Arial", 11, "bold"), anchor="center",
+                                 width=60)
 
         self.draw_pipe()
 
