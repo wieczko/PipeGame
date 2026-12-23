@@ -4,12 +4,14 @@ from PIL import Image, ImageDraw, ImageTk
 import math
 import random
 import os
+import sys
 import urllib.request
 
 class PipeAnimation:
     def __init__(self, size=300):
         self.size = size
-        self.image_path = "pipe.png"
+        resource_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+        self.image_path = os.path.join(resource_dir, "pipe.png")
         self.url = "https://tabakiera.com.pl/img/cms/Lufka%20Hartowana%20-%20Grube%20szk%C5%82o.png"
         self._ensure_image_exists()
         self.processed_img = self._process_image()

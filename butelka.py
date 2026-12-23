@@ -5,6 +5,7 @@ from PIL import Image, ImageTk
 from questions_db import QuestionsDatabase
 from bottle_animation import PipeSpinner
 import os
+import sys
 
 COLORS = {
     'bg': '#080808',
@@ -91,7 +92,8 @@ class LosowanieApp:
         
         # Załadowanie bazowego obrazu karty
         try:
-            self.card_raw_image = Image.open("card.png").convert("RGBA")
+            resource_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+            self.card_raw_image = Image.open(os.path.join(resource_dir, "card.png")).convert("RGBA")
         except Exception as e:
             print(f"Błąd ładowania card.png: {e}")
 
