@@ -92,8 +92,9 @@ jobs:
           mkdir -p release
           cp artifacts/PipeGame-windows-x64/PipeGame.exe release/PipeGame-windows-x64.exe
           cp artifacts/PipeGame-linux-x64/PipeGame release/PipeGame-linux-x64
-          cd artifacts/PipeGame-macos-arm64
-          zip -r ../../release/PipeGame-macos-arm64.zip PipeGame.app
+          mkdir -p PipeGame.app
+          cp -R artifacts/PipeGame-macos-arm64/* PipeGame.app/
+          zip -r release/PipeGame-macos-arm64.zip PipeGame.app
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
