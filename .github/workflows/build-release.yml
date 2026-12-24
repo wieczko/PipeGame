@@ -3,6 +3,7 @@ name: Build PipeGame releases
 on:
   workflow_dispatch:
   push:
+    tags: ["v*"]
     branches: [master]
     paths:
       - ".github/workflows/build-release.yml"
@@ -12,6 +13,9 @@ on:
       - "card.png"
       - "pipe.png"
       - "requirements.txt"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -69,3 +73,31 @@ jobs:
           path: ${{ matrix.output }}
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: false
+
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          mkdir -p release
+          cp artifacts/PipeGame-windows-x64/PipeGame.exe release/PipeGame-windows-x64.exe
+          cp artifacts/PipeGame-linux-x64/PipeGame release/PipeGame-linux-x64
+          cd artifacts/PipeGame-macos-arm64
+          zip -r ../../release/PipeGame-macos-arm64.zip PipeGame.app
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: PipeGame ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          files: release/*
